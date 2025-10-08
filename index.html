@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartCity — Live Dashboard (Exhibition Demo)</title>
+  <meta name="description"
+    content="Smart City Dashboard — interactive exhibition-ready demo built with HTML, CSS and JavaScript (single-file)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <div class="wrap" id="app">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden><img src="images/Sunset_Realty_Tower_by_Mypen-removebg-preview.png"></div>
+        <div>
+          <div class="brand-title">SmartCity — Live Dashboard</div>
+          <div class="brand-sub">Real-time demo • Exhibition-ready</div>
+        </div>
+      </div>
+
+      <div class="header-controls" role="search">
+        <div class="search" aria-label="Search city data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <input id="searchInput" placeholder="Search neighborhoods, sensors..." aria-label="Search">
+        </div>
+      </div>
+    </header>
+
+    <!-- TOP GRID: KPIs + Map -->
+    <section class="top-grid">
+      <div>
+        <div class="kpis reveal" data-reveal>
+          <div class="kpi">
+            <div class="k-title">Citizens Online</div>
+            <div class="k-value" id="k_citizens">0</div>
+            <div class="k-extra">Active within last 10 minutes</div>
+          </div>
+          <div class="kpi">
+            <div class="k-title">Energy Usage (kWh)</div>
+            <div class="k-value" id="k_energy">0</div>
+            <div class="k-extra">Avg per building</div>
+          </div>
+          <div class="kpi">
+            <div class="k-title">Traffic Index</div>
+            <div class="k-value" id="k_traffic">0</div>
+            <div class="k-extra">Lower is better</div>
+          </div>
+        </div>
+
+        <div style="height:18px"></div>
+
+        <div class="charts reveal" data-reveal>
+          <div class="card chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div>
+                <div style="font-weight:700">Traffic Flow — Last 24h</div>
+                <div style="font-size:13px;color:var(--muted)">Live simulated data</div>
+              </div>
+              <div class="badge" id="trafficBadge">Good</div>
+            </div>
+            <canvas id="trafficChart" aria-label="Traffic line chart" role="img"></canvas>
+          </div>
+
+          <div class="card chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div>
+                <div style="font-weight:700">Energy Use — By Neighborhood</div>
+                <div style="font-size:13px;color:var(--muted)">kWh (demo)</div>
+              </div>
+              <div style="font-size:13px;color:var(--muted)">Peak at 18:00</div>
+            </div>
+            <canvas id="energyChart" aria-label="Energy bar chart" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP CARD -->
+      <aside class="card map reveal" data-reveal aria-label="City map visualization">
+        <img
+          src="https://thumbs.dreamstime.com/b/businessman-holding-smartphone-showing-graph-modern-business-concept-34240736.jpg"
+          alt="City aerial view">
+
+        <div class="overlay">
+          <div style="font-size:14px;font-weight:800">Metropolis City</div>
+          <div style="font-size:12px;color:var(--muted)">Updated: <span id="lastUpdate">—</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- WIDGETS -->
+    <section class="widgets">
+      <div class="widget reveal" data-reveal>
+        <h4>Air Quality</h4>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+          <div style="flex:1">
+            <div id="aqValue" style="font-weight:800;font-size:28px">—</div>
+            <div style="color:var(--muted);font-size:13px">PM2.5 (µg/m³)</div>
+          </div>
+          <div
+            style="width:80px;height:80px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent3));display:grid;place-items:center;font-weight:800;color:#021029">
+            <div id="aqBadge">Good</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget reveal" data-reveal>
+        <h4>Energy Savings</h4>
+        <div style="margin-top:8px">
+          <div style="font-weight:800;font-size:22px" id="energySaving">0%</div>
+          <div style="color:var(--muted);font-size:13px">Compared to last month</div>
+        </div>
+      </div>
+
+      <div class="widget reveal" data-reveal>
+        <h4>Public Transport</h4>
+        <div style="margin-top:8px;font-size:14px;color:var(--muted)">
+          <div>Next Bus: <strong id="nextBus">5m</strong></div>
+          <div style="margin-top:8px">Train status: <strong id="trainStatus">On time </strong></div>
+        </div>
+      </div>
+
+      <div class="widget reveal" data-reveal>
+        <h4>Live Clock</h4>
+        <div style="margin-top:8px;font-size:20px;font-weight:800" id="liveClock">--:--:--</div>
+        <div style="color:var(--muted);font-size:13px" id="localDate">—</div>
+      </div>
+    </section>
+    <br>
+    <br>
+
+    <!-- MID: EVENTS + TRANSPORT -->
+    <section class="two-col">
+      <div class="card feed reveal" data-reveal> <br>
+        <h3 style="margin:0 0 8px"> &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; &nbsp;
+          &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+          &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; City Events & Alerts</h3>
+        <div id="eventsFeed" class="feed" aria-live="polite">
+          <!-- events injected by JS -->
+        </div>
+      </div>
+
+      <aside class="card transport reveal" data-reveal> <br>
+        <h3 style="margin:0 0 8px"> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; Transport — Next
+          Departures</h3>
+        <div class="row">
+          <div>Bus 12</div>
+          <div><strong id="bus12">3m</strong></div>
+        </div>
+        <div class="row">
+          <div>Metro Line A</div>
+          <div><strong id="metroA">8m</strong></div>
+        </div>
+        <div class="row">
+          <div>Shared E-scooters</div>
+          <div><strong id="scooters">Available</strong></div>
+        </div>
+
+        <div style="height:12px"></div>
+        <h4 style="margin:0 0 8px">Neighborhoods</h4>
+        <div style="display:grid;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Downtown</strong>
+              <div style="font-size:12px;color:var(--muted)">Population density high</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">Traffic: <span style="color:var(--danger)">67</span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Riverside</strong>
+              <div style="font-size:12px;color:var(--muted)">Park & green zones</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">Traffic: <span style="color:var(--success)">22</span></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>SmartCity Demo • Exhibition Mode</div>
+        <div class="muted">Tip: Full-screen in Chrome for presentation (F11)</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lightbox (image enlarge) -->
+  <div id="lightbox"
+    style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.8);z-index:200">
+    <button id="lbClose"
+      style="position:absolute;top:18px;right:22px;background:none;border:0;color:white;font-size:20px">✕</button>
+    <img id="lbImg" src="" alt="expanded"
+      style="max-width:92%;max-height:86%;border-radius:12px;box-shadow:0 20px 60px rgba(2,6,23,0.6)">
+  </div>
+
+
+  <!-- Feedback Form -->
+  <section style="grid-column:1/-1;">
+    <h2>Citizen Feedback</h2>
+    <form id="feedbackForm">
+      <div class="form-group">
+        <label for="name">Your Name</label>
+        <input type="text" id="name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="form-group">
+        <label for="message">Your Feedback</label>
+        <textarea id="message" rows="4" required></textarea>
+      </div>
+      <button type="submit">Submit Feedback</button>
+    </form>
+    <p id="formMsg" style="margin-top:1rem;font-weight:bold;color:var(--accent3);"></p>
+  </section>
+  </main> <br>
+  <br>
+  <br>
+
+  <script src="./script.js"> </script>
+</body>
+
+</html>
